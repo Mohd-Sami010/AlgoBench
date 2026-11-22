@@ -1,5 +1,6 @@
 import subprocess
 import time
+import matplotlib.pyplot as plt
 import json
 
 def run_program(input_size, iterations, program_exe):
@@ -23,7 +24,7 @@ def run_program(input_size, iterations, program_exe):
     return {
         # "outputs": program_outputs,
         "time_taken": time_taken, 
-        "average_time": sum(time_taken) / len(time_taken)
+        "average_time": (sum(time_taken) / len(time_taken)) if len(time_taken) >0 else 0
         }
 
 def draw_table(all_results):
@@ -52,15 +53,38 @@ def draw_table(all_results):
 
     print("+", "-"*SPACE_TAKEN_BY_COLUMNS,"+", sep="")
 
+def generate_plot(all_results:dict):
+    data_sizes = list(all_results.keys())
+    program_times = {}
+    for input_size in all_results:
+        for program in all_results[input_size]:
+            try:
+                program_times[program].append(all_results[input_size][program]["average_time"])
+            except:
+                program_times[program] = [all_results[input_size][program]["average_time"]]
+
+    for program in program_times:
+        plt.plot(data_sizes, program_times[program], marker="o", label = program)
+
+    plt.title("Algorithm Performances")
+    plt.xlabel("Data Sizes")
+    plt.ylabel("Avg time (sec)")
+    plt.legend(loc = "upper left")
+    plt.grid(True, linestyle="--", alpha=0.6)
+
+    plt.show()
+
+
 # exe_to_run: str = input("Enter .exe file to run: ")
 program_exes_to_run = (
     "D:\\Coding\\AlgoBench\\C++ Programs\\MergeSort.exe", 
     "D:\\Coding\\AlgoBench\\C++ Programs\\CountSort.exe",
-    "D:\\Coding\\AlgoBench\\C++ Programs\\InsertionSort.exe")
+    "D:\\Coding\\AlgoBench\\C++ Programs\\InsertionSort.exe"
+    )
 
 # datasets: tuple = eval(input("Enter data sets as tuple (10, 100, 1000): "))
-datasets:tuple = (100, 1000, 10000, 100000)
-iterations:int = 3
+datasets:tuple = (1000, 5000, 10000, 15000, 20000, 25000)
+iterations:int = 10
 
 all_results = {}
 for input_size in datasets:
@@ -74,9 +98,7 @@ for input_size in datasets:
         input_results[program_name] = run_program(input_size, iterations, program_exe)
     all_results[input_size] = input_results
 
-# json_data = json.dumps(all_results, indent=4)
-# print(json_data)
-# json.dump(all_results, open("format.json", "w"), indent=4)
 print("Done")
 
 draw_table(all_results)
+generate_plot(all_results)
