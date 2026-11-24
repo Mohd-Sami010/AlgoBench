@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.exe
+.venv/
+venv/
+results/*.csv
+results/*.png

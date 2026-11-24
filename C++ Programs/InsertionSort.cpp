@@ -39,13 +39,8 @@ int main(int argc, char* argv[]) {
     for (int i = 0; i < n; i++)
         arr[i] = rand() % 1000;   // random values 0-999
 
-    cout << "\nBefore sorting:\n";
-    printArray(arr);
-
     insertionSort(arr);
-
-    cout << "\nAfter sorting:\n";
-    printArray(arr);
+    cout << "Done" << endl;
 
     return 0;
 }

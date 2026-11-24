@@ -67,27 +67,28 @@ def generate_plot(all_results:dict):
         plt.plot(data_sizes, program_times[program], marker="o", label = program)
 
     plt.title("Algorithm Performances")
-    plt.xlabel("Data Sizes")
+    plt.xlabel("Input Sizes")
     plt.ylabel("Avg time (sec)")
     plt.legend(loc = "upper left")
     plt.grid(True, linestyle="--", alpha=0.6)
 
-    plt.show()
+    plt.savefig("Results\\plot.png", dpi = 300, bbox_inches = "tight")
+    # plt.show()
 
 
 # exe_to_run: str = input("Enter .exe file to run: ")
 program_exes_to_run = (
     "D:\\Coding\\AlgoBench\\C++ Programs\\MergeSort.exe", 
     "D:\\Coding\\AlgoBench\\C++ Programs\\CountSort.exe",
-    "D:\\Coding\\AlgoBench\\C++ Programs\\InsertionSort.exe"
+    # "D:\\Coding\\AlgoBench\\C++ Programs\\InsertionSort.exe"
     )
 
 # datasets: tuple = eval(input("Enter data sets as tuple (10, 100, 1000): "))
-datasets:tuple = (1000, 5000, 10000, 15000, 20000, 25000)
+input_sets:tuple = (4000, 8000, 12000, 16000)
 iterations:int = 10
 
 all_results = {}
-for input_size in datasets:
+for input_size in input_sets:
     print("\nRunning program on Input size:", input_size)
     input_results = {}
     for program_exe in program_exes_to_run:
@@ -102,3 +103,6 @@ print("Done")
 
 draw_table(all_results)
 generate_plot(all_results)
+
+import markdown
+markdown.make_markdown_file(program_exes_to_run, input_sets,iterations, all_results)
