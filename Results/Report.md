@@ -1,17 +1,21 @@
 # Analysis Report
 ## Comparision information
 ### Programs to compare:
-* CountSort
+* InsertionSort
 * MergeSort
+* CountSort
 ### Input sets:
-* 2000
-* 4000
-* 6000
-* 8000
+* 5000
 * 10000
+* 15000
+* 20000
+* 25000
+* 30000
+* 35000
+* 40000
 ### Number of Iterations per Input size: 10
 ## Programs
-### CountSort
+### InsertionSort
 ```c++
 #include <iostream>
 #include <vector>
@@ -19,22 +23,19 @@
 #include <ctime>
 using namespace std;
 
-const int MAX_VALUE = 999;   // random values are 0..MAX_VALUE
+void insertionSort(vector<int>& arr) {
+    for (int i = 1; i < arr.size(); i++) {
+        int key = arr[i];
+        int j = i - 1;
 
-void countingSort(vector<int>& arr) {
-    vector<int> count(MAX_VALUE + 1, 0);
-
-    // Count how many times each value appears
-    for (int x : arr)
-        count[x]++;
-
-    // Write the values back in sorted order
-    int idx = 0;
-    for (int v = 0; v <= MAX_VALUE; v++) {
-        while (count[v] > 0) {
-            arr[idx++] = v;
-            count[v]--;
+        // Shift larger elements one step to the right
+        while (j >= 0 && arr[j] > key) {
+            arr[j + 1] = arr[j];
+            j--;
         }
+
+        // Insert key into its correct position
+        arr[j + 1] = key;
     }
 }
 
@@ -55,9 +56,9 @@ int main(int argc, char* argv[]) {
 
     vector<int> arr(n);
     for (int i = 0; i < n; i++)
-        arr[i] = rand() % (MAX_VALUE + 1);   // random values 0-999
+        arr[i] = rand() % 1000;   // random values 0-999
 
-    countingSort(arr);
+    insertionSort(arr);
     cout << "Done" << endl;
 
     return 0;
@@ -121,13 +122,68 @@ int main(int argc, char* argv[]) {
     return 0;
 }
 ```
+### CountSort
+```c++
+#include <iostream>
+#include <vector>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+const int MAX_VALUE = 999;   // random values are 0..MAX_VALUE
+
+void countingSort(vector<int>& arr) {
+    vector<int> count(MAX_VALUE + 1, 0);
+
+    // Count how many times each value appears
+    for (int x : arr)
+        count[x]++;
+
+    // Write the values back in sorted order
+    int idx = 0;
+    for (int v = 0; v <= MAX_VALUE; v++) {
+        while (count[v] > 0) {
+            arr[idx++] = v;
+            count[v]--;
+        }
+    }
+}
+
+void printArray(const vector<int>& arr) {
+    for (int x : arr) cout << x << " ";
+    cout << endl;
+}
+
+int main(int argc, char* argv[]) {
+    srand(time(0));
+
+    int n;
+    if (argc == 1) {
+        cout << "How many elements? ";
+        cin >> n;
+    }
+    else n = stoi(argv[1]);
+
+    vector<int> arr(n);
+    for (int i = 0; i < n; i++)
+        arr[i] = rand() % (MAX_VALUE + 1);   // random values 0-999
+
+    countingSort(arr);
+    cout << "Done" << endl;
+
+    return 0;
+}
+```
 ## Results
-| Input Size | CountSort (avg. time) | MergeSort (avg. time) |
-| --- | --- | ---  |
-| 2000 | 0.044s | 0.055s |
-| 4000 | 0.104s | 0.050s |
-| 6000 | 0.071s | 0.085s |
-| 8000 | 0.042s | 0.080s |
-| 10000 | 0.072s | 0.082s |
+| Input Size | InsertionSort (avg. time) | MergeSort (avg. time) | CountSort (avg. time) |
+| --- | --- | --- | ---  |
+| 5000 | 0.090s | 0.035s | 0.024s |
+| 10000 | 0.264s | 0.055s | 0.036s |
+| 15000 | 0.910s | 0.153s | 0.136s |
+| 20000 | 1.516s | 0.100s | 0.043s |
+| 25000 | 1.593s | 0.082s | 0.043s |
+| 30000 | 2.445s | 0.097s | 0.049s |
+| 35000 | 4.254s | 0.107s | 0.049s |
+| 40000 | 3.755s | 0.121s | 0.061s |
 ## Plot
 ![Plot](plot.png)
