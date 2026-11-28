@@ -3,5 +3,3 @@ __pycache__/
 *.exe
 .venv/
 venv/
-results/*.csv
-results/*.png
