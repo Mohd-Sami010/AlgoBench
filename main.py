@@ -1,7 +1,6 @@
 import subprocess
 import time
 import matplotlib.pyplot as plt
-import json
 
 def run_program(input_size, iterations, program_exe):
     print(f"\nRunning on input size: {input_size}")
@@ -75,17 +74,10 @@ def generate_plot(all_results:dict):
     plt.savefig("Results\\plot.png", dpi = 300, bbox_inches = "tight")
     # plt.show()
 
+program_exes_to_run: tuple = eval(input("Enter .exe file paths as tuple to run: "))
 
-# exe_to_run: str = input("Enter .exe file to run: ")
-program_exes_to_run = (
-    "D:\\Coding\\AlgoBench\\C++ Programs\\MergeSort.exe", 
-    "D:\\Coding\\AlgoBench\\C++ Programs\\CountSort.exe",
-    # "D:\\Coding\\AlgoBench\\C++ Programs\\InsertionSort.exe"
-    )
-
-# datasets: tuple = eval(input("Enter data sets as tuple (10, 100, 1000): "))
-input_sets:tuple = (4000, 8000, 12000, 16000)
-iterations:int = 10
+input_sets:tuple = eval(input("Enter input sizes as tuple eg:(1000, 30000) to run programs on: "))
+iterations:int = int(input("Enter number of iterations per input size: "))
 
 all_results = {}
 for input_size in input_sets:

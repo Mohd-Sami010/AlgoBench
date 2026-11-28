@@ -1,45 +1,87 @@
-# AlgoBench
+# AlgoBench: Automated Algorithm Benchmarking & Reporting Tool
 
-A small Python tool that runs compiled C++ programs across multiple input
-sizes, records repeated execution times, calculates summary statistics,
-plots the results, and generates a Markdown report.
+A Python tool that benchmarks compiled C++ programs against each other across multiple input sizes, then automatically produces a results table, a performance plot, and a full Markdown report (including the source code of each algorithm).
 
-## Requirements
+Built to compare **Counting Sort (O(n + k))** against **Merge Sort (O(n log n))**, but works with any C++ executable that accepts an input size as a command-line argument.
 
-- Python 3.10+
-- Matplotlib
-- A C++ compiler (to compile the included programs)
+![Performance plot](Results/plot.png)
 
-Install Python dependency:
+## Features
 
-```bash
-python -m pip install matplotlib
+- **Pluggable benchmarking**: pass any number of `.exe` files and input sizes; no code changes needed
+- **Repeated trials**: runs each program *N* times per input size and averages the wall-clock time to reduce noise
+- **Fault tolerant**: failed runs (non-zero exit codes) are logged and excluded from averages instead of crashing the benchmark
+- **Console results table**: formatted, aligned summary printed after the run
+- **Visualization**: Matplotlib line plot of average runtime vs. input size, saved as a 300 DPI PNG
+- **Auto-generated report**: `Report.md` containing the configuration, full C++ source for each program, results table, and embedded plot
+
+## Tech Stack
+
+| Area | Tools |
+| --- | --- |
+| Orchestration & analysis | Python 3.12+, `subprocess`, `time.perf_counter` |
+| Visualization | Matplotlib |
+| Benchmarked programs | C++ (STL `vector`) |
+| Reporting | Programmatic Markdown generation |
+
+## Project Structure
+
+```
+AlgoBench/
+├── main.py            # Runs benchmarks, prints table, saves plot
+├── markdown.py        # Generates the Markdown report
+├── Sample C++ Programs/
+│   ├── CountSort.cpp / .exe
+│   └── MergeSort.cpp / .exe
+└── Results/
+    ├── plot.png
+    └── Report.md
 ```
 
-## Setup
+## How It Works
 
-1. Compile your C++ programs.
-2. Put the resulting executables in `cpp_programs/`.
-3. Update the `PROGRAMS` dictionary in `main.py` if your executable names
-   differ.
-4. Make sure each executable accepts the input size as its first command-line
-   argument, for example `MergeSort.exe 4000`.
-5. Run:
+1. The user supplies the executables to compare, the input sizes, and the number of iterations.
+2. For every input size, each program is launched as a subprocess and timed with `time.perf_counter()`.
+3. Results are averaged per (program, input size) pair and stored in a nested dictionary.
+4. The results are rendered as a console table and a Matplotlib plot.
+5. `markdown.py` assembles the final report, pulling in each program's `.cpp` source.
+
+## Getting Started
+
+**Prerequisites:** Python 3.12+, `matplotlib`, and a C++ compiler (e.g. `g++`).
 
 ```bash
+pip install matplotlib
+
+# Compile the programs
+g++ "C++ Programs/CountSort.cpp" -o "C++ Programs/CountSort.exe"
+g++ "C++ Programs/MergeSort.cpp" -o "C++ Programs/MergeSort.exe"
+
+# Make sure the output folder exists, then run
+mkdir Results
 python main.py
 ```
 
-## Output
+Example prompts:
 
-- `Report.md` - generated Markdown report
-- `results/raw_measurements.csv` - individual successful measurements
-- `results/benchmark_summary.csv` - mean, median, standard deviation, min/max
-- `results/benchmark_plot.png` - runtime plot with standard-deviation error bars
+```
+Enter .exe file paths as tuple to run: ("C++ Programs\\CountSort.exe", "C++ Programs\\MergeSort.exe")
+Enter input sizes as tuple eg:(100, 300) to run programs on: (2000, 4000, 6000, 8000, 10000)
+Enter number of iterations per input size: 10
+```
 
-## Important measurement note
+## Sample Results
 
-The Python timer measures the complete executable process. It includes
-process startup, input generation, allocation, the algorithm, and shutdown.
-It does not isolate only the sorting function. For algorithm-only timing,
-add timing with `std::chrono` around the sorting call inside each C++ program.
+10 iterations per input size, values are average wall-clock time:
+
+| Input Size | CountSort | MergeSort |
+| --- | --- | --- |
+| 2,000 | 0.044s | 0.055s |
+| 4,000 | 0.104s | 0.050s |
+| 6,000 | 0.071s | 0.085s |
+| 8,000 | 0.042s | 0.080s |
+| 10,000 | 0.072s | 0.082s |
+
+## Skills Demonstrated
+
+Performance benchmarking · experimental design (repeated trials, averaging) · data visualization · automated reporting · subprocess and error handling in Python · analysis of results and measurement limitations

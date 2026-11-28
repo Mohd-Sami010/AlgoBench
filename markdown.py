@@ -1,4 +1,5 @@
 def make_markdown_file(program_exes:tuple, input_sets:tuple, iterations:int, all_results:dict, ):
+    print("Generating report...")
     contents = []
     program_names = [program.split("\\")[-1].split(".")[0] for program in program_exes]
 
@@ -6,11 +7,11 @@ def make_markdown_file(program_exes:tuple, input_sets:tuple, iterations:int, all
     contents.append(Title)
 
     # Body
-    body_str = ""
-    body_str += "### Compared "
-    body_str += str(program_names).replace("[", "").replace("]", "").replace("'", "")
-    body_str += " on Input sets: " + str(input_sets).replace("(", "").replace(")", "")
-    body_str += f" with {iterations} iterations for each input\n"
+    body_str = "## Comparision information"
+    body_str += "\n### Programs to compare:\n"
+    body_str += "* " + str(program_names).replace("[", "").replace("]", "").replace("'", "").replace(",", "\n*")
+    body_str += "\n### Input sets:\n* " + str(input_sets).replace("(", "").replace(")", "").replace(",", "\n*")
+    body_str += f"\n### Number of Iterations per Input size: {iterations}\n"
 
     contents.append(body_str)
 
@@ -42,6 +43,8 @@ def make_markdown_file(program_exes:tuple, input_sets:tuple, iterations:int, all
     # Adding plot
     contents.append("## Plot\n![Plot](plot.png)\n")
 
-
     file = open("Results\\Report.md", "w")
     file.writelines(contents)
+    file.close()
+
+    print("Report saved at Results\\Report.md")
